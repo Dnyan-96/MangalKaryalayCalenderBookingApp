@@ -1,7 +1,7 @@
 {
-  "name": "Mangal Karyalay Calendar",
+  "name": "Shri Krushn Lawns",
   "short_name": "Karyalay",
-  "description": "Simple offline venue availability and booking calendar with IndexedDB.",
+  "description": "Offline venue availability, bookings, and payment calendar for Shri Krushn Lawns.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#faf7f2",

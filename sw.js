@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mangal-karyalay-v2';
+const CACHE_NAME = 'shri-krushn-lawns-v3';
 const ASSETS = [
   './',
   './index.html',

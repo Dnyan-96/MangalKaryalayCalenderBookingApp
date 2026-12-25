@@ -6,11 +6,14 @@
   <meta name="theme-color" content="#b45309" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Karyalay" />
-  <title>Mangal Karyalay Calendar</title>
+  <meta name="apple-mobile-web-app-title" content="Shri Krushn Lawns" />
+  <title>Shri Krushn Lawns — Booking Calendar</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #faf7f2;
@@ -21,6 +24,8 @@
       --border: #e5dccf;
       --primary: #b45309;
       --primary-hover: #92400e;
+      --crimson: #991b1b;
+      --gold: #f59e0b;
       --available-bg: #dcfce7;
       --available-text: #166534;
       --available-dot: #16a34a;
@@ -58,7 +63,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -66,8 +71,114 @@
       transition: background 0.2s, color 0.2s;
     }
 
+    /* Splash / Opening Launch Animation */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at top, #d97706 0%, #991b1b 55%, #450a0a 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      overflow: hidden;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    .splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fde68a;
+      opacity: 0.7;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(110vh) scale(0.6); opacity: 0; }
+      20% { opacity: 0.9; }
+      80% { opacity: 0.8; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+    .splash-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(253,230,138,0.6);
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+      margin-bottom: 16px;
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 12px 36px rgba(0,0,0,0.35); }
+      50% { transform: scale(1.05); box-shadow: 0 0 36px rgba(253,230,138,0.55); }
+    }
+    .splash h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fef3c7;
+      margin-bottom: 6px;
+    }
+    .splash-sub {
+      font-size: 0.9rem;
+      color: rgba(254,243,199,0.88);
+      margin-bottom: 22px;
+    }
+    .splash-event {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(253,230,138,0.45);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 26px;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .splash-progress {
+      width: min(260px, 78vw);
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.22);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .splash-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fde68a, #f59e0b);
+      border-radius: 99px;
+      transition: width 0.1s linear;
+    }
+    .skip-btn {
+      border: 1px solid rgba(255,255,255,0.45);
+      background: transparent;
+      color: #fef3c7;
+      padding: 7px 16px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .app-container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 14px 16px;
     }
@@ -87,32 +198,34 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #b45309, #dc2626);
+      background: linear-gradient(135deg, #b45309, #991b1b);
       display: grid;
       place-items: center;
-      color: #fff;
-      font-size: 20px;
+      padding: 4px;
       flex-shrink: 0;
     }
+    .brand h1 { font-size: 1.12rem; font-weight: 800; line-height: 1.2; color: var(--crimson); }
+    [data-theme="dark"] .brand h1 { color: #fde68a; }
+    .brand p { font-size: 0.76rem; color: var(--muted); }
 
-    .brand h1 { font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
-    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .lang-select {
+      width: auto;
+      padding: 0 10px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .icon-btn {
@@ -122,7 +235,7 @@
       border-radius: 10px;
       height: 36px;
       padding: 0 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -131,32 +244,27 @@
       transition: transform 0.1s, background 0.15s;
     }
     .icon-btn:active { transform: scale(0.96); }
-    .icon-btn.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: transparent;
-    }
-    .icon-btn.primary:hover { background: var(--primary-hover); }
+    .icon-btn.primary { background: var(--primary); color: #fff; border-color: transparent; }
 
-    @media (max-width: 480px) {
+    @media (max-width: 560px) {
       .hide-xs { display: none; }
       .icon-btn { padding: 0 10px; }
     }
 
-    /* Controls & Stats */
+    /* Toolbar & Auto-save pill */
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .nav-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -175,12 +283,28 @@
     }
     .nav-btn:hover { background: var(--surface-2); }
 
-    .current-period {
+    .current-period { font-weight: 700; font-size: 0.98rem; min-width: 140px; text-align: center; }
+
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
       font-weight: 700;
-      font-size: 1rem;
-      min-width: 145px;
-      text-align: center;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--available-bg);
+      color: var(--available-text);
+      border: 1px solid rgba(22, 163, 74, 0.25);
     }
+    .autosave-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--available-dot);
+    }
+    .autosave-pill.saving .autosave-dot { animation: blink 0.6s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
 
     .view-toggle {
       display: inline-flex;
@@ -190,22 +314,17 @@
       padding: 4px;
       gap: 4px;
     }
-
     .view-toggle button {
       border: none;
       background: transparent;
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       padding: 6px 14px;
       border-radius: 8px;
       cursor: pointer;
     }
-
-    .view-toggle button.active {
-      background: var(--primary);
-      color: #fff;
-    }
+    .view-toggle button.active { background: var(--primary); color: #fff; }
 
     .stats-row {
       display: grid;
@@ -223,19 +342,12 @@
       align-items: center;
       gap: 10px;
     }
-
-    .stat-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .stat-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
     .stat-dot.avail { background: var(--available-dot); }
     .stat-dot.tent { background: var(--tentative-dot); }
     .stat-dot.conf { background: var(--confirmed-dot); }
-
-    .stat-val { font-size: 1.15rem; font-weight: 800; line-height: 1.1; }
-    .stat-lbl { font-size: 0.75rem; color: var(--muted); }
+    .stat-val { font-size: 1.12rem; font-weight: 800; line-height: 1.1; }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); }
 
     /* Month Calendar */
     .calendar-card {
@@ -245,25 +357,18 @@
       padding: 14px;
       box-shadow: var(--shadow);
     }
-
     .weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 8px;
     }
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-
+    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .day-cell {
-      aspect-ratio: 1 / 1.05;
+      aspect-ratio: 1 / 1.08;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 6px;
@@ -282,34 +387,21 @@
     .day-cell.tentative { background: var(--tentative-bg); color: var(--tentative-text); border-color: rgba(217,119,6,0.35); }
     .day-cell.confirmed { background: var(--confirmed-bg); color: var(--confirmed-text); border-color: rgba(220,38,38,0.35); }
     .day-cell.today { outline: 2.5px solid var(--primary); outline-offset: -1px; }
-
     .day-num { font-size: 0.9rem; font-weight: 700; }
-    .day-tag {
-      font-size: 0.65rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      opacity: 0.95;
-    }
+    .day-tag { font-size: 0.64rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .day-count {
       position: absolute;
       top: 5px;
       right: 5px;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 800;
-      background: rgba(0,0,0,0.12);
+      background: rgba(0,0,0,0.14);
       padding: 1px 5px;
       border-radius: 99px;
     }
 
     /* Year View */
-    .year-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
+    .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
     .mini-month {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -319,26 +411,9 @@
       transition: transform 0.12s, border-color 0.15s;
     }
     .mini-month:hover { transform: translateY(-2px); border-color: var(--primary); }
-
-    .mini-month-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .mini-badge {
-      font-size: 0.68rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .mini-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 3px;
-    }
+    .mini-month-title { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; }
+    .mini-badge { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+    .mini-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
     .mini-day {
       aspect-ratio: 1;
       border-radius: 4px;
@@ -353,26 +428,24 @@
     .mini-day.tentative { background: var(--tentative-bg); color: var(--tentative-text); }
     .mini-day.confirmed { background: var(--confirmed-bg); color: var(--confirmed-text); }
 
-    /* Modals & Drawer */
+    /* Modals */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0,0,0,0.48);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       padding: 12px;
     }
     .backdrop.open { display: flex; }
-    @media (min-width: 640px) {
-      .backdrop { align-items: center; }
-    }
+    @media (min-width: 640px) { .backdrop { align-items: center; } }
 
     .modal {
       width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
+      max-width: 520px;
+      max-height: 92vh;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -380,15 +453,8 @@
       padding: 18px;
       box-shadow: var(--shadow);
     }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-header h2 { font-size: 1.05rem; }
-
     .close-btn {
       border: none;
       background: var(--surface-2);
@@ -402,35 +468,70 @@
 
     .form-grid { display: grid; gap: 10px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-family: inherit;
     }
-    textarea { min-height: 64px; resize: vertical; }
+    textarea { min-height: 60px; resize: vertical; }
 
-    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .balance-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 6px; }
     .btn {
       flex: 1;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: none;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
     .btn.primary { background: var(--primary); color: #fff; }
-    .btn.secondary { background: var(--surface-2); color: var(--text); }
+    .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn.danger { background: #dc2626; color: #fff; }
 
-    .booking-list { display: grid; gap: 8px; margin-top: 12px; }
+    .fin-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .fin-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .fin-card .val { font-size: 0.92rem; font-weight: 800; }
+    .fin-card .lbl { font-size: 0.68rem; color: var(--muted); }
+
+    .pdf-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .pdf-bar select { width: auto; flex: 0 0 130px; }
+
+    .booking-list { display: grid; gap: 8px; margin-top: 10px; }
     .booking-item {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -441,11 +542,23 @@
       align-items: flex-start;
       gap: 10px;
     }
-    .booking-item h4 { font-size: 0.92rem; margin-bottom: 2px; }
-    .booking-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+    .booking-item h4 { font-size: 0.9rem; margin-bottom: 2px; }
+    .booking-meta { font-size: 0.77rem; color: var(--muted); line-height: 1.45; }
+    .amount-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .chip {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .chip.paid { color: var(--available-text); }
+    .chip.due { color: var(--confirmed-text); }
+
     .pill {
       display: inline-block;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 99px;
@@ -461,12 +574,20 @@
       color: var(--text);
       padding: 5px 8px;
       border-radius: 8px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    /* Install Modal Tabs & Steps */
+    .backup-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
     .install-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -486,16 +607,8 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    .install-tab.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-    .install-steps {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .install-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .install-steps { display: grid; gap: 10px; margin-bottom: 12px; }
     .install-step {
       display: flex;
       align-items: flex-start;
@@ -504,7 +617,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.4;
     }
     .step-num {
@@ -518,7 +631,6 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      margin-top: 1px;
     }
 
     .toast {
@@ -530,37 +642,68 @@
       color: #fff;
       padding: 10px 16px;
       border-radius: 99px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
-      z-index: 100;
+      z-index: 120;
     }
     .toast.show { opacity: 1; }
-
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <!-- Opening Launch Animation -->
+  <div class="splash" id="splashScreen">
+    <div id="sparkleLayer"></div>
+    <div class="splash-logo">
+      <svg viewBox="0 0 120 120" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 92 C22 44, 60 18, 60 18 C60 18, 98 44, 98 92" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="60" cy="40" r="10" fill="#fde68a" opacity="0.9"/>
+        <circle cx="60" cy="40" r="5" fill="#991b1b"/>
+        <path d="M60 56 C46 56, 36 70, 36 86 C46 86, 54 80, 60 72 C66 80, 74 86, 84 86 C84 70, 74 56, 60 56 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+        <path d="M46 92 C46 82, 60 76, 60 76 C60 76, 74 82, 74 92 Z" fill="#fde68a"/>
+      </svg>
+    </div>
+    <h1>Shri Krushn Lawns</h1>
+    <div class="splash-sub" id="splashSub">Celebrating Your Grand Moments</div>
+    <div class="splash-event" id="splashEvent">💍 Royal Weddings</div>
+    <div class="splash-progress"><div class="splash-bar" id="splashBar"></div></div>
+    <button class="skip-btn" id="btnSkipSplash">Skip Intro</button>
+  </div>
+
   <div class="app-container">
     <header>
       <div class="brand">
-        <div class="brand-icon">🪔</div>
+        <div class="brand-icon">
+          <svg viewBox="0 0 120 120" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 92 C22 44, 60 18, 60 18 C60 18, 98 44, 98 92" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="60" cy="40" r="10" fill="#fde68a"/>
+            <circle cx="60" cy="40" r="5" fill="#991b1b"/>
+            <path d="M60 56 C46 56, 36 70, 36 86 C46 86, 54 80, 60 72 C66 80, 74 86, 84 86 C84 70, 74 56, 60 56 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="2.5"/>
+          </svg>
+        </div>
         <div>
-          <h1>Mangal Karyalay</h1>
-          <p>Offline Availability &amp; Bookings</p>
+          <h1>Shri Krushn Lawns</h1>
+          <p data-i18n="tagline">Offline Availability &amp; Bookings</p>
         </div>
       </div>
       <div class="header-actions">
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="mr">मराठी</option>
+          <option value="hi">हिंदी</option>
+          <option value="kn">ಕನ್ನಡ</option>
+        </select>
         <button class="icon-btn primary" id="btnInstall" title="Install App">
-          <span>📲</span><span class="hide-xs">Install App</span>
+          <span>📲</span><span class="hide-xs" data-i18n="install">Install App</span>
         </button>
-        <button class="icon-btn" id="btnUpcoming" title="Upcoming Bookings">
-          <span>📋</span><span class="hide-xs">Bookings</span>
+        <button class="icon-btn" id="btnUpcoming" title="Bookings">
+          <span>📋</span><span class="hide-xs" data-i18n="bookings">Bookings</span>
         </button>
-        <button class="icon-btn" id="btnSettings" title="Backup & Restore">⚙️</button>
-        <button class="icon-btn" id="btnTheme" title="Toggle Theme">🌙</button>
+        <button class="icon-btn" id="btnSettings" title="Settings">⚙️</button>
+        <button class="icon-btn" id="btnTheme" title="Theme">🌙</button>
       </div>
     </header>
 
@@ -570,9 +713,13 @@
         <div class="current-period" id="currentPeriod">December 2026</div>
         <button class="nav-btn" id="btnNext">›</button>
       </div>
+      <div class="autosave-pill" id="autosavePill">
+        <span class="autosave-dot"></span>
+        <span id="autosaveText" data-i18n="autoSaved">Auto-saved</span>
+      </div>
       <div class="view-toggle">
-        <button id="btnMonthView" class="active">Month</button>
-        <button id="btnYearView">Year</button>
+        <button id="btnMonthView" class="active" data-i18n="month">Month</button>
+        <button id="btnYearView" data-i18n="year">Year</button>
       </div>
     </div>
 
@@ -581,29 +728,27 @@
         <span class="stat-dot avail"></span>
         <div>
           <div class="stat-val" id="statAvail">0</div>
-          <div class="stat-lbl">Available</div>
+          <div class="stat-lbl" data-i18n="available">Available</div>
         </div>
       </div>
       <div class="stat-card">
         <span class="stat-dot tent"></span>
         <div>
           <div class="stat-val" id="statTent">0</div>
-          <div class="stat-lbl">Tentative</div>
+          <div class="stat-lbl" data-i18n="tentative">Tentative</div>
         </div>
       </div>
       <div class="stat-card">
         <span class="stat-dot conf"></span>
         <div>
           <div class="stat-val" id="statConf">0</div>
-          <div class="stat-lbl">Booked</div>
+          <div class="stat-lbl" data-i18n="booked">Booked</div>
         </div>
       </div>
     </div>
 
     <div id="monthContainer" class="calendar-card">
-      <div class="weekdays">
-        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-      </div>
+      <div class="weekdays" id="weekdaysRow"></div>
       <div class="days-grid" id="daysGrid"></div>
     </div>
 
@@ -625,39 +770,39 @@
         <input type="hidden" id="bookingDate" />
 
         <div>
-          <label for="customerName">Customer / Family Name *</label>
+          <label for="customerName" data-i18n="customerLabel">Customer / Family Name *</label>
           <input id="customerName" type="text" placeholder="e.g., Deshmukh Family" required />
         </div>
 
         <div class="form-row">
           <div>
-            <label for="eventType">Event Type</label>
+            <label for="eventType" data-i18n="eventTypeLabel">Event Type</label>
             <select id="eventType">
-              <option>Wedding</option>
-              <option>Engagement</option>
-              <option>Reception</option>
-              <option>Haldi / Sangeet</option>
-              <option>Naming Ceremony</option>
-              <option>Birthday / Other</option>
+              <option value="Wedding">Wedding</option>
+              <option value="Engagement">Engagement</option>
+              <option value="Reception">Reception</option>
+              <option value="Haldi / Sangeet">Haldi / Sangeet</option>
+              <option value="Naming Ceremony">Naming Ceremony</option>
+              <option value="Birthday / Other">Birthday / Other</option>
             </select>
           </div>
           <div>
-            <label for="slot">Time Slot</label>
+            <label for="slot" data-i18n="slotLabel">Time Slot</label>
             <select id="slot">
-              <option>Full Day</option>
-              <option>Morning</option>
-              <option>Evening</option>
+              <option value="Full Day">Full Day</option>
+              <option value="Morning">Morning</option>
+              <option value="Evening">Evening</option>
             </select>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="phone">Phone Number</label>
+            <label for="phone" data-i18n="phoneLabel">Phone Number</label>
             <input id="phone" type="tel" placeholder="9876543210" />
           </div>
           <div>
-            <label for="status">Status</label>
+            <label for="status" data-i18n="statusLabel">Status</label>
             <select id="status">
               <option value="confirmed">Confirmed (Booked)</option>
               <option value="tentative">Tentative (Enquiry)</option>
@@ -665,106 +810,123 @@
           </div>
         </div>
 
+        <div class="form-row">
+          <div>
+            <label for="totalAmount" data-i18n="totalAmtLabel">Total Amount (₹)</label>
+            <input id="totalAmount" type="number" min="0" step="500" placeholder="0" />
+          </div>
+          <div>
+            <label for="advancePaid" data-i18n="advanceLabel">Advance Paid (₹)</label>
+            <input id="advancePaid" type="number" min="0" step="500" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="balance-banner">
+          <span data-i18n="pendingBalance">Pending Balance</span>
+          <span id="liveBalance">₹0</span>
+        </div>
+
         <div>
-          <label for="notes">Notes (Optional)</label>
-          <textarea id="notes" placeholder="Hall details, advance paid, decoration notes..."></textarea>
+          <label for="notes" data-i18n="notesLabel">Notes (Optional)</label>
+          <textarea id="notes" placeholder="Hall details, decoration, rooms..."></textarea>
         </div>
 
         <div class="btn-row">
-          <button type="submit" class="btn primary" id="saveBtn">Save Booking</button>
-          <button type="button" class="btn secondary hidden" id="cancelEditBtn">Cancel Edit</button>
+          <button type="submit" class="btn primary" id="saveBtn" data-i18n="saveBooking">Save Booking</button>
+          <button type="button" class="btn secondary hidden" id="cancelEditBtn" data-i18n="cancelEdit">Cancel</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Upcoming Bookings Modal -->
+  <!-- All Bookings Drawer -->
   <div class="backdrop" id="upcomingBackdrop">
     <div class="modal">
       <div class="modal-header">
-        <h2>All Bookings</h2>
+        <h2 data-i18n="allBookings">All Bookings</h2>
         <button class="close-btn" id="closeUpcomingModal">×</button>
       </div>
-      <input type="search" id="searchInput" placeholder="Search by name, event, phone, or date..." />
+
+      <div class="fin-summary">
+        <div class="fin-card">
+          <div class="val" id="finTotal">₹0</div>
+          <div class="lbl" data-i18n="totalValue">Total Value</div>
+        </div>
+        <div class="fin-card">
+          <div class="val" style="color:var(--available-text);" id="finPaid">₹0</div>
+          <div class="lbl" data-i18n="collected">Collected</div>
+        </div>
+        <div class="fin-card">
+          <div class="val" style="color:var(--confirmed-text);" id="finDue">₹0</div>
+          <div class="lbl" data-i18n="pending">Pending</div>
+        </div>
+      </div>
+
+      <div class="pdf-bar">
+        <select id="pdfLangSelect" aria-label="PDF Language">
+          <option value="en">PDF: English</option>
+          <option value="mr">PDF: मराठी</option>
+          <option value="hi">PDF: हिंदी</option>
+          <option value="kn">PDF: ಕನ್ನಡ</option>
+        </select>
+        <button class="btn primary" id="btnExportPdf" data-i18n="exportPdf">🖨️ Export Report (PDF)</button>
+      </div>
+
+      <input type="search" id="searchInput" placeholder="Search name, event, phone, date..." />
       <div id="upcomingList" class="booking-list"></div>
     </div>
   </div>
 
-  <!-- Settings / Backup Modal -->
+  <!-- Settings & Auto-Backup Modal -->
   <div class="backdrop" id="settingsBackdrop">
     <div class="modal">
       <div class="modal-header">
-        <h2>Backup &amp; Settings</h2>
+        <h2 data-i18n="settingsTitle">Backup &amp; Settings</h2>
         <button class="close-btn" id="closeSettingsModal">×</button>
       </div>
       <div class="form-grid">
-        <p style="font-size: 0.85rem; color: var(--muted);">
-          All reservations are saved locally on this device using <strong>IndexedDB</strong>. Export a backup file to keep a safe copy or move to another device.
-        </p>
+        <div class="backup-card" id="autoBackupCard">
+          <strong>🛡️ Auto-Backup Status</strong><br/>
+          <span id="backupMeta">Checking local snapshot...</span>
+        </div>
+        <button class="btn secondary" id="btnRestoreAuto">♻️ Restore Last Auto-Backup</button>
         <button class="btn primary" id="btnExport">⬇️ Export Backup (JSON)</button>
         <button class="btn secondary" id="btnImportTrigger">⬆️ Import Backup (JSON)</button>
         <input type="file" id="importFile" accept=".json" class="hidden" />
-        <button class="btn danger" id="btnClearAll" style="margin-top: 8px;">🗑️ Clear All Bookings</button>
+        <button class="btn secondary" id="btnReplayIntro">✨ Replay Intro Animation</button>
+        <button class="btn danger" id="btnClearAll" style="margin-top: 6px;">🗑️ Clear All Bookings</button>
       </div>
     </div>
   </div>
 
-  <!-- Install App Modal (Android & iOS) -->
+  <!-- Install App Modal -->
   <div class="backdrop" id="installBackdrop">
     <div class="modal">
       <div class="modal-header">
-        <h2>Install Mangal Karyalay</h2>
+        <h2>Install Shri Krushn Lawns</h2>
         <button class="close-btn" id="closeInstallModal">×</button>
       </div>
-
       <div class="install-tabs">
         <button class="install-tab active" id="tabAndroid">Android / Chrome</button>
         <button class="install-tab" id="tabIOS">iPhone / iPad (iOS)</button>
       </div>
-
       <div id="panelAndroid">
-        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
-          Install this app directly on your Android home screen for fast, offline access.
-        </p>
         <div id="nativePromptWrap" class="hidden" style="margin-bottom: 12px;">
           <button class="btn primary" id="btnTriggerNativeInstall" style="width: 100%;">📲 Install Now</button>
         </div>
         <div class="install-steps">
-          <div class="install-step">
-            <div class="step-num">1</div>
-            <div>Open this app in <strong>Google Chrome</strong> on your phone.</div>
-          </div>
-          <div class="install-step">
-            <div class="step-num">2</div>
-            <div>Tap the <strong>⋮ (three dots)</strong> menu in the top-right corner.</div>
-          </div>
-          <div class="install-step">
-            <div class="step-num">3</div>
-            <div>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>, then confirm.</div>
-          </div>
+          <div class="install-step"><div class="step-num">1</div><div>Open this app in <strong>Google Chrome</strong> on your phone.</div></div>
+          <div class="install-step"><div class="step-num">2</div><div>Tap the <strong>⋮ (three dots)</strong> menu in the top-right corner.</div></div>
+          <div class="install-step"><div class="step-num">3</div><div>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>, then confirm.</div></div>
         </div>
       </div>
-
       <div id="panelIOS" class="hidden">
-        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
-          On iPhone or iPad, install the app using <strong>Safari</strong> so it opens full-screen like a native app.
-        </p>
         <div class="install-steps">
-          <div class="install-step">
-            <div class="step-num">1</div>
-            <div>Open this page in <strong>Safari</strong>.</div>
-          </div>
-          <div class="install-step">
-            <div class="step-num">2</div>
-            <div>Tap the <strong>Share</strong> icon (square with an arrow pointing up) at the bottom bar.</div>
-          </div>
-          <div class="install-step">
-            <div class="step-num">3</div>
-            <div>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong> in the top-right corner.</div>
-          </div>
+          <div class="install-step"><div class="step-num">1</div><div>Open this page in <strong>Safari</strong>.</div></div>
+          <div class="install-step"><div class="step-num">2</div><div>Tap the <strong>Share</strong> icon (square with arrow up).</div></div>
+          <div class="install-step"><div class="step-num">3</div><div>Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</div></div>
         </div>
       </div>
-
       <button class="btn secondary" id="btnCloseInstallFooter" style="width: 100%;">Got it</button>
     </div>
   </div>
@@ -772,92 +934,178 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_NAME = 'MangalKaryalayDB';
+    const DB_NAME = 'ShriKrushnLawnsDB';
     const STORE_NAME = 'bookings';
-    const DB_VERSION = 1;
-    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const BACKUP_STORE = 'backups';
+    const DB_VERSION = 2;
+    const AUTOBACKUP_KEY = 'shri_krushn_lawns_autobackup_v1';
 
+    const I18N = {
+      en: {
+        tagline: 'Offline Availability & Bookings',
+        install: 'Install App', bookings: 'Bookings', autoSaved: 'Auto-saved',
+        month: 'Month', year: 'Year', available: 'Available', tentative: 'Tentative', booked: 'Booked',
+        customerLabel: 'Customer / Family Name *', eventTypeLabel: 'Event Type', slotLabel: 'Time Slot',
+        phoneLabel: 'Phone Number', statusLabel: 'Status', totalAmtLabel: 'Total Amount (₹)',
+        advanceLabel: 'Advance Paid (₹)', pendingBalance: 'Pending Balance', notesLabel: 'Notes (Optional)',
+        saveBooking: 'Save Booking', cancelEdit: 'Cancel', allBookings: 'All Bookings',
+        totalValue: 'Total Value', collected: 'Collected', pending: 'Pending',
+        exportPdf: '🖨️ Export Report (PDF)', settingsTitle: 'Backup & Settings',
+        months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+        days: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+        open: 'Open', confirmed: 'Confirmed', tentativeBadge: 'Tentative',
+        splashSub: 'Celebrating Your Grand Moments',
+        events: ['💍 Royal Weddings','💐 Engagements','🎉 Grand Receptions','🌼 Haldi & Sangeet','👶 Naming Ceremonies','🎂 Birthdays & Celebrations'],
+        reportTitle: 'Booking & Revenue Report', generatedOn: 'Generated on',
+        colDate: 'Date', colCustomer: 'Customer', colEvent: 'Event & Slot', colStatus: 'Status',
+        colTotal: 'Total', colPaid: 'Paid', colDue: 'Pending', ownerSign: 'Owner Signature', managerSign: 'Manager Signature'
+      },
+      mr: {
+        tagline: 'ऑफलाइन उपलब्धता आणि बुकिंग',
+        install: 'अॅप इन्स्टॉल करा', bookings: 'बुकिंग्ज', autoSaved: 'ऑटो-सेव्ह',
+        month: 'महिना', year: 'वर्ष', available: 'उपलब्ध', tentative: 'चौकशी', booked: 'बुक केलेले',
+        customerLabel: 'ग्राहक / कुटुंबाचे नाव *', eventTypeLabel: 'कार्यक्रमाचा प्रकार', slotLabel: 'वेळ',
+        phoneLabel: 'मोबाईल नंबर', statusLabel: 'स्थिती', totalAmtLabel: 'एकूण रक्कम (₹)',
+        advanceLabel: 'जमा रक्कम (₹)', pendingBalance: 'बाकी रक्कम', notesLabel: 'नोंद (ऐच्छिक)',
+        saveBooking: 'बुकिंग जतन करा', cancelEdit: 'रद्द करा', allBookings: 'सर्व बुकिंग्ज',
+        totalValue: 'एकूण मूल्य', collected: 'जमा', pending: 'बाकी',
+        exportPdf: '🖨️ अहवाल (PDF)', settingsTitle: 'बॅकअप आणि सेटिंग्ज',
+        months: ['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर'],
+        days: ['रवि','सोम','मंगळ','बुध','गुरु','शुक्र','शनि'],
+        open: 'उपलब्ध', confirmed: 'निश्चित', tentativeBadge: 'चौकशी',
+        splashSub: 'तुमच्या प्रत्येक आनंदाचा भव्य सोहळा',
+        events: ['💍 शाही विवाह सोहळे','💐 साखरपुडा','🎉 स्वागत समारंभ','🌼 हळद आणि संगीत','👶 बारसे / नामकरण','🎂 वाढदिवस आणि इतर कार्यक्रम'],
+        reportTitle: 'बुकिंग आणि उत्पन्न अहवाल', generatedOn: 'तयार केल्याची तारीख',
+        colDate: 'तारीख', colCustomer: 'ग्राहक', colEvent: 'कार्यक्रम व वेळ', colStatus: 'स्थिती',
+        colTotal: 'एकूण', colPaid: 'जमा', colDue: 'बाकी', ownerSign: 'मालकाची स्वाक्षरी', managerSign: 'व्यवस्थापक स्वाक्षरी'
+      },
+      hi: {
+        tagline: 'ऑफलाइन उपलब्धता और बुकिंग',
+        install: 'ऐप इंस्टॉल करें', bookings: 'बुकिंग्स', autoSaved: 'ऑटो-सेव',
+        month: 'महीना', year: 'वर्ष', available: 'उपलब्ध', tentative: 'पूछताछ', booked: 'बुक',
+        customerLabel: 'ग्राहक / परिवार का नाम *', eventTypeLabel: 'कार्यक्रम का प्रकार', slotLabel: 'समय',
+        phoneLabel: 'फोन नंबर', statusLabel: 'स्थिति', totalAmtLabel: 'कुल राशि (₹)',
+        advanceLabel: 'अग्रिम भुगतान (₹)', pendingBalance: 'शेष राशि', notesLabel: 'नोट्स (वैकल्पिक)',
+        saveBooking: 'बुकिंग सहेजें', cancelEdit: 'रद्द करें', allBookings: 'सभी बुकिंग्स',
+        totalValue: 'कुल मूल्य', collected: 'प्राप्त', pending: 'बाकी',
+        exportPdf: '🖨️ रिपोर्ट (PDF)', settingsTitle: 'बैकअप और सेटिंग्स',
+        months: ['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'],
+        days: ['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'],
+        open: 'उपलब्ध', confirmed: 'पुष्ट', tentativeBadge: 'पूछताछ',
+        splashSub: 'आपके हर शुभ अवसर का भव्य उत्सव',
+        events: ['💍 शाही विवाह','💐 सगाई समारोह','🎉 रिसेप्शन','🌼 हल्दी और संगीत','👶 नामकरण संस्कार','🎂 जन्मदिन और उत्सव'],
+        reportTitle: 'बुकिंग एवं राजस्व रिपोर्ट', generatedOn: 'रिपोर्ट तिथि',
+        colDate: 'तिथि', colCustomer: 'ग्राहक', colEvent: 'कार्यक्रम व समय', colStatus: 'स्थिति',
+        colTotal: 'कुल', colPaid: 'जमा', colDue: 'बाकी', ownerSign: 'मालिक के हस्ताक्षर', managerSign: 'प्रबंधक के हस्ताक्षर'
+      },
+      kn: {
+        tagline: 'ಆಫ್‌ಲೈನ್ ಲಭ್ಯತೆ ಮತ್ತು ಬುಕಿಂಗ್',
+        install: 'ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್', bookings: 'ಬುಕಿಂಗ್‌ಗಳು', autoSaved: 'ಆಟೋ-ಸೇವ್',
+        month: 'ತಿಂಗಳು', year: 'ವರ್ಷ', available: 'ಲಭ್ಯವಿದೆ', tentative: 'ವಿಚಾರಣೆ', booked: 'ಬುಕ್ ಆಗಿದೆ',
+        customerLabel: 'ಗ್ರಾಹಕ / ಕುಟುಂಬದ ಹೆಸರು *', eventTypeLabel: 'ಕಾರ್ಯಕ್ರಮದ ಪ್ರಕಾರ', slotLabel: 'ಸಮಯ',
+        phoneLabel: 'ಫೋನ್ ಸಂಖ್ಯೆ', statusLabel: 'ಸ್ಥಿತಿ', totalAmtLabel: 'ಒಟ್ಟು ಮೊತ್ತ (₹)',
+        advanceLabel: 'ಮುಂಗಡ ಪಾವತಿ (₹)', pendingBalance: 'ಬಾಕಿ ಮೊತ್ತ', notesLabel: 'ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)',
+        saveBooking: 'ಬುಕಿಂಗ್ ಉಳಿಸಿ', cancelEdit: 'ರದ್ದು', allBookings: 'ಎಲ್ಲಾ ಬುಕಿಂಗ್‌ಗಳು',
+        totalValue: 'ಒಟ್ಟು ಮೌಲ್ಯ', collected: 'ಸಂಗ್ರಹವಾಗಿದೆ', pending: 'ಬಾಕಿ',
+        exportPdf: '🖨️ ವರದಿ (PDF)', settingsTitle: 'ಬ್ಯಾಕಪ್ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್ಸ್',
+        months: ['ಜನವರಿ','ಫೆಬ್ರವರಿ','ಮಾರ್ಚ್','ಏಪ್ರಿಲ್','ಮೇ','ಜೂನ್','ಜುಲೈ','ಆಗಸ್ಟ್','ಸೆಪ್ಟೆಂಬರ್','ಅಕ್ಟೋಬರ್','ನವೆಂಬರ್','ಡಿಸೆಂಬರ್'],
+        days: ['ಭಾನು','ಸೋಮ','ಮಂಗಳ','ಬುಧ','ಗುರು','ಶುಕ್ರ','ಶನಿ'],
+        open: 'ಲಭ್ಯ', confirmed: 'ಖಚಿತ', tentativeBadge: 'ವಿಚಾರಣೆ',
+        splashSub: 'ನಿಮ್ಮ ಶುಭ ಸಮಾರಂಭಗಳ ಭವ್ಯ ವೇದಿಕೆ',
+        events: ['💍 ಭವ್ಯ ವಿವಾಹಗಳು','💐 ನಿಶ್ಚಿತಾರ್ಥ','🎉 ಆರತಕ್ಷತೆ','🌼 ಹಳದಿ ಮತ್ತು ಸಂಗೀತ','👶 ನಾಮಕರಣ','🎂 ಹುಟ್ಟುಹಬ್ಬ ಮತ್ತು ಇತರೆ'],
+        reportTitle: 'ಬುಕಿಂಗ್ ಮತ್ತು ಆದಾಯ ವರದಿ', generatedOn: 'ವರದಿ ದಿನಾಂಕ',
+        colDate: 'ದಿನಾಂಕ', colCustomer: 'ಗ್ರಾಹಕ', colEvent: 'ಕಾರ್ಯಕ್ರಮ', colStatus: 'ಸ್ಥಿತಿ',
+        colTotal: 'ಒಟ್ಟು', colPaid: 'ಪಾವತಿ', colDue: 'ಬಾಕಿ', ownerSign: 'ಮಾಲೀಕರ ಸಹಿ', managerSign: 'ವ್ಯವಸ್ಥಾಪಕರ ಸಹಿ'
+      }
+    };
+
+    let lang = localStorage.getItem('skl_lang') || 'en';
     let db = null;
     let bookings = [];
     let viewMode = 'month';
     let deferredPrompt = null;
+    let splashTimer = null;
     const now = new Date();
     let currentYear = now.getFullYear();
     let currentMonth = now.getMonth();
 
-    // Service Worker registration for offline PWA use
+    const fmtINR = (n) => '₹' + (Number(n) || 0).toLocaleString('en-IN');
+
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
-    // Install App handling (Android + iOS)
-    const isStandalone = () =>
-      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const isIOS = () =>
-      /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // Opening Animation
+    function playSplash() {
+      const splash = document.getElementById('splashScreen');
+      const sparkleLayer = document.getElementById('sparkleLayer');
+      const subEl = document.getElementById('splashSub');
+      const eventEl = document.getElementById('splashEvent');
+      const bar = document.getElementById('splashBar');
+      const t = I18N[lang];
 
-    const btnInstall = document.getElementById('btnInstall');
-    const nativePromptWrap = document.getElementById('nativePromptWrap');
+      subEl.textContent = t.splashSub;
+      sparkleLayer.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('div');
+        s.className = 'sparkle';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.animationDuration = (2.8 + Math.random() * 2.5) + 's';
+        s.style.animationDelay = (Math.random() * 1.5) + 's';
+        sparkleLayer.appendChild(s);
+      }
 
-    if (isStandalone()) {
-      btnInstall.classList.add('hidden');
-    }
+      splash.classList.remove('hide');
+      bar.style.width = '0%';
+      let idx = 0;
+      eventEl.textContent = t.events[0];
+      const start = Date.now();
+      const duration = 3800;
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      nativePromptWrap.classList.remove('hidden');
-      if (!isStandalone()) btnInstall.classList.remove('hidden');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      nativePromptWrap.classList.add('hidden');
-      btnInstall.classList.add('hidden');
-      showToast('App installed on your device!');
-    });
-
-    function selectInstallTab(os) {
-      const androidActive = os === 'android';
-      document.getElementById('tabAndroid').classList.toggle('active', androidActive);
-      document.getElementById('tabIOS').classList.toggle('active', !androidActive);
-      document.getElementById('panelAndroid').classList.toggle('hidden', !androidActive);
-      document.getElementById('panelIOS').classList.toggle('hidden', androidActive);
-    }
-
-    btnInstall.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          deferredPrompt = null;
-          nativePromptWrap.classList.add('hidden');
-          return;
+      clearInterval(splashTimer);
+      splashTimer = setInterval(() => {
+        const elapsed = Date.now() - start;
+        const pct = Math.min(100, (elapsed / duration) * 100);
+        bar.style.width = pct + '%';
+        const nextIdx = Math.min(t.events.length - 1, Math.floor((elapsed / duration) * t.events.length));
+        if (nextIdx !== idx) {
+          idx = nextIdx;
+          eventEl.textContent = t.events[idx];
         }
-      }
-      selectInstallTab(isIOS() ? 'ios' : 'android');
-      document.getElementById('installBackdrop').classList.add('open');
+        if (elapsed >= duration) hideSplash();
+      }, 90);
+    }
+
+    function hideSplash() {
+      clearInterval(splashTimer);
+      document.getElementById('splashScreen').classList.add('hide');
+    }
+    document.getElementById('btnSkipSplash').addEventListener('click', hideSplash);
+    document.getElementById('btnReplayIntro').addEventListener('click', () => {
+      document.getElementById('settingsBackdrop').classList.remove('open');
+      playSplash();
     });
 
-    document.getElementById('btnTriggerNativeInstall').addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        document.getElementById('installBackdrop').classList.remove('open');
-      }
-      deferredPrompt = null;
-      nativePromptWrap.classList.add('hidden');
+    // Apply language
+    function applyLanguage() {
+      const t = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.getElementById('weekdaysRow').innerHTML = t.days.map(d => `<div>${d}</div>`).join('');
+      document.getElementById('langSelect').value = lang;
+      document.getElementById('pdfLangSelect').value = lang;
+      render();
+    }
+
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      lang = e.target.value;
+      localStorage.setItem('skl_lang', lang);
+      applyLanguage();
     });
 
-    document.getElementById('tabAndroid').addEventListener('click', () => selectInstallTab('android'));
-    document.getElementById('tabIOS').addEventListener('click', () => selectInstallTab('ios'));
-    document.getElementById('closeInstallModal').addEventListener('click', () => document.getElementById('installBackdrop').classList.remove('open'));
-    document.getElementById('btnCloseInstallFooter').addEventListener('click', () => document.getElementById('installBackdrop').classList.remove('open'));
-
+    // IndexedDB v2 with auto-backup store
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -866,6 +1114,9 @@
           if (!database.objectStoreNames.contains(STORE_NAME)) {
             const store = database.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
             store.createIndex('date', 'date', { unique: false });
+          }
+          if (!database.objectStoreNames.contains(BACKUP_STORE)) {
+            database.createObjectStore(BACKUP_STORE, { keyPath: 'id' });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -909,54 +1160,91 @@
       });
     }
 
-    async function seedIfFirstTime() {
-      if (localStorage.getItem('mk_seeded')) return;
+    async function mirrorAutoBackup() {
+      const pill = document.getElementById('autosavePill');
+      pill.classList.add('saving');
+      const snapshot = { id: 'latest', updatedAt: new Date().toISOString(), count: bookings.length, data: bookings };
+      try {
+        localStorage.setItem(AUTOBACKUP_KEY, JSON.stringify(snapshot));
+        const tx = db.transaction(BACKUP_STORE, 'readwrite');
+        tx.objectStore(BACKUP_STORE).put(snapshot);
+      } catch {}
+      updateBackupMeta();
+      setTimeout(() => pill.classList.remove('saving'), 450);
+    }
+
+    function updateBackupMeta() {
+      const el = document.getElementById('backupMeta');
+      try {
+        const raw = localStorage.getItem(AUTOBACKUP_KEY);
+        if (!raw) { el.textContent = 'No auto-backup yet.'; return; }
+        const snap = JSON.parse(raw);
+        const dt = new Date(snap.updatedAt).toLocaleString('en-IN');
+        el.innerHTML = `Last saved: <strong>${dt}</strong><br/>Records backed up: <strong>${snap.count}</strong>`;
+      } catch {
+        el.textContent = 'Auto-backup ready.';
+      }
+    }
+
+    async function recoverOrSeed() {
       if (bookings.length === 0) {
+        try {
+          const raw = localStorage.getItem(AUTOBACKUP_KEY);
+          if (raw) {
+            const snap = JSON.parse(raw);
+            if (Array.isArray(snap.data) && snap.data.length > 0) {
+              for (const item of snap.data) {
+                const clean = { ...item };
+                delete clean.id;
+                await saveBookingDB(clean);
+              }
+              bookings = await getAllBookings();
+              showToast('Bookings recovered from auto-backup');
+              return;
+            }
+          }
+        } catch {}
+      }
+      if (!localStorage.getItem('skl_seeded') && bookings.length === 0) {
         const pad = (n) => String(n).padStart(2, '0');
         const y = currentYear;
         const m = currentMonth + 1;
-        await saveBookingDB({ date: `${y}-${pad(m)}-12`, customerName: 'Deshmukh Family', eventType: 'Wedding', slot: 'Full Day', phone: '9876543210', status: 'confirmed', notes: 'Main AC Hall + Dining' });
-        await saveBookingDB({ date: `${y}-${pad(m)}-18`, customerName: 'Kulkarni Family', eventType: 'Engagement', slot: 'Evening', phone: '9123456780', status: 'tentative', notes: 'Awaiting token amount' });
-        await saveBookingDB({ date: `${y}-${pad(m)}-26`, customerName: 'Patil Family', eventType: 'Reception', slot: 'Full Day', phone: '9988776655', status: 'confirmed', notes: 'Stage decor confirmed' });
+        await saveBookingDB({ date: `${y}-${pad(m)}-12`, customerName: 'Deshmukh Family', eventType: 'Wedding', slot: 'Full Day', phone: '9876543210', status: 'confirmed', totalAmount: 150000, advancePaid: 50000, notes: 'Main AC Hall + Lawn' });
+        await saveBookingDB({ date: `${y}-${pad(m)}-18`, customerName: 'Kulkarni Family', eventType: 'Engagement', slot: 'Evening', phone: '9123456780', status: 'tentative', totalAmount: 45000, advancePaid: 10000, notes: 'Token confirmation pending' });
+        await saveBookingDB({ date: `${y}-${pad(m)}-26`, customerName: 'Patil Family', eventType: 'Reception', slot: 'Full Day', phone: '9988776655', status: 'confirmed', totalAmount: 120000, advancePaid: 80000, notes: 'Stage floral decor confirmed' });
         bookings = await getAllBookings();
+        localStorage.setItem('skl_seeded', '1');
+        await mirrorAutoBackup();
       }
-      localStorage.setItem('mk_seeded', '1');
     }
 
-    function fmtDate(y, m, d) {
-      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    }
-
+    function fmtDate(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
     function prettyDate(iso) {
       const [y, m, d] = iso.split('-').map(Number);
-      return `${d} ${MONTHS[m - 1]} ${y}`;
+      return `${d} ${I18N[lang].months[m - 1]} ${y}`;
     }
-
-    function getDayBookings(dateStr) {
-      return bookings.filter(b => b.date === dateStr);
-    }
-
+    function getDayBookings(dateStr) { return bookings.filter(b => b.date === dateStr); }
     function getDayStatus(dateStr) {
       const list = getDayBookings(dateStr);
-      if (list.length === 0) return 'available';
-      if (list.some(b => b.status === 'confirmed')) return 'confirmed';
-      return 'tentative';
+      if (!list.length) return 'available';
+      return list.some(b => b.status === 'confirmed') ? 'confirmed' : 'tentative';
     }
-
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2200);
     }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
 
     function render() {
       const periodEl = document.getElementById('currentPeriod');
       const monthEl = document.getElementById('monthContainer');
       const yearEl = document.getElementById('yearContainer');
-
       if (viewMode === 'month') {
-        periodEl.textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+        periodEl.textContent = `${I18N[lang].months[currentMonth]} ${currentYear}`;
         monthEl.classList.remove('hidden');
         yearEl.classList.add('hidden');
         renderMonth();
@@ -971,11 +1259,9 @@
     function renderMonth() {
       const grid = document.getElementById('daysGrid');
       grid.innerHTML = '';
-
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
       const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
       const todayStr = fmtDate(now.getFullYear(), now.getMonth(), now.getDate());
-
       let avail = 0, tent = 0, conf = 0;
 
       for (let i = 0; i < firstDay; i++) {
@@ -983,27 +1269,22 @@
         empty.className = 'day-cell empty';
         grid.appendChild(empty);
       }
-
       for (let d = 1; d <= totalDays; d++) {
         const dateStr = fmtDate(currentYear, currentMonth, d);
         const dayBookings = getDayBookings(dateStr);
         const status = getDayStatus(dateStr);
-
-        if (status === 'available') avail++;
-        else if (status === 'tentative') tent++;
-        else conf++;
+        if (status === 'available') avail++; else if (status === 'tentative') tent++; else conf++;
 
         const cell = document.createElement('div');
         cell.className = `day-cell ${status === 'available' ? '' : status} ${dateStr === todayStr ? 'today' : ''}`;
         cell.innerHTML = `
           <div class="day-num">${d}</div>
           ${dayBookings.length > 1 ? `<div class="day-count">${dayBookings.length}</div>` : ''}
-          <div class="day-tag">${dayBookings.length ? escapeHtml(dayBookings[0].eventType) : 'Open'}</div>
+          <div class="day-tag">${dayBookings.length ? escapeHtml(dayBookings[0].eventType) : I18N[lang].open}</div>
         `;
         cell.addEventListener('click', () => openDayModal(dateStr));
         grid.appendChild(cell);
       }
-
       document.getElementById('statAvail').textContent = avail;
       document.getElementById('statTent').textContent = tent;
       document.getElementById('statConf').textContent = conf;
@@ -1013,49 +1294,41 @@
       const container = document.getElementById('yearContainer');
       container.innerHTML = '';
       let avail = 0, tent = 0, conf = 0;
-
       for (let m = 0; m < 12; m++) {
         const card = document.createElement('div');
         card.className = 'mini-month';
         const firstDay = new Date(currentYear, m, 1).getDay();
         const totalDays = new Date(currentYear, m + 1, 0).getDate();
-        let bookedInMonth = 0;
-
-        let daysHtml = '';
+        let bookedInMonth = 0, daysHtml = '';
         for (let i = 0; i < firstDay; i++) daysHtml += `<div class="mini-day empty"></div>`;
         for (let d = 1; d <= totalDays; d++) {
           const dateStr = fmtDate(currentYear, m, d);
           const status = getDayStatus(dateStr);
-          if (status === 'available') avail++;
-          else if (status === 'tentative') { tent++; bookedInMonth++; }
-          else { conf++; bookedInMonth++; }
+          if (status === 'available') avail++; else if (status === 'tentative') { tent++; bookedInMonth++; } else { conf++; bookedInMonth++; }
           daysHtml += `<div class="mini-day ${status === 'available' ? '' : status}">${d}</div>`;
         }
-
         card.innerHTML = `
           <div class="mini-month-title">
-            <span>${MONTHS[m]}</span>
-            <span class="mini-badge">${bookedInMonth} booked</span>
+            <span>${I18N[lang].months[m]}</span>
+            <span class="mini-badge">${bookedInMonth}</span>
           </div>
           <div class="mini-days">${daysHtml}</div>
         `;
-        card.addEventListener('click', () => {
-          currentMonth = m;
-          viewMode = 'month';
-          updateViewButtons();
-          render();
-        });
+        card.addEventListener('click', () => { currentMonth = m; viewMode = 'month'; updateViewButtons(); render(); });
         container.appendChild(card);
       }
-
       document.getElementById('statAvail').textContent = avail;
       document.getElementById('statTent').textContent = tent;
       document.getElementById('statConf').textContent = conf;
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    function updateLiveBalance() {
+      const total = Number(document.getElementById('totalAmount').value) || 0;
+      const paid = Number(document.getElementById('advancePaid').value) || 0;
+      document.getElementById('liveBalance').textContent = fmtINR(Math.max(0, total - paid));
     }
+    document.getElementById('totalAmount').addEventListener('input', updateLiveBalance);
+    document.getElementById('advancePaid').addEventListener('input', updateLiveBalance);
 
     function openDayModal(dateStr) {
       document.getElementById('bookingDate').value = dateStr;
@@ -1069,25 +1342,27 @@
       const listEl = document.getElementById('existingList');
       const dayBookings = getDayBookings(dateStr);
       if (!dayBookings.length) {
-        listEl.innerHTML = `<div style="font-size:0.85rem; color:var(--muted);">No bookings yet for this date. It is <strong>available</strong>.</div>`;
+        listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">No bookings yet for this date.</div>`;
         return;
       }
-      listEl.innerHTML = dayBookings.map(b => `
+      listEl.innerHTML = dayBookings.map(b => {
+        const total = Number(b.totalAmount) || 0;
+        const paid = Number(b.advancePaid) || 0;
+        const due = Math.max(0, total - paid);
+        return `
         <div class="booking-item">
           <div>
-            <span class="pill ${b.status}">${b.status === 'confirmed' ? 'Confirmed' : 'Tentative'}</span>
+            <span class="pill ${b.status}">${b.status === 'confirmed' ? I18N[lang].confirmed : I18N[lang].tentativeBadge}</span>
             <h4>${escapeHtml(b.customerName)} — ${escapeHtml(b.eventType)}</h4>
-            <div class="booking-meta">
-              🕒 ${escapeHtml(b.slot)}${b.phone ? ` • 📞 ${escapeHtml(b.phone)}` : ''}
-              ${b.notes ? `<br/>📝 ${escapeHtml(b.notes)}` : ''}
-            </div>
+            <div class="booking-meta">🕒 ${escapeHtml(b.slot)}${b.phone ? ` • 📞 ${escapeHtml(b.phone)}` : ''}${b.notes ? `<br/>📝 ${escapeHtml(b.notes)}` : ''}</div>
+            ${total > 0 || paid > 0 ? `<div class="amount-chips"><span class="chip">${fmtINR(total)}</span><span class="chip paid">Paid: ${fmtINR(paid)}</span><span class="chip due">Due: ${fmtINR(due)}</span></div>` : ''}
           </div>
           <div class="item-actions">
             <button class="mini-btn" onclick="startEdit(${b.id})">Edit</button>
             <button class="mini-btn" onclick="removeBooking(${b.id}, '${dateStr}')">Del</button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function resetForm() {
@@ -1097,9 +1372,12 @@
       document.getElementById('slot').value = 'Full Day';
       document.getElementById('phone').value = '';
       document.getElementById('status').value = 'confirmed';
+      document.getElementById('totalAmount').value = '';
+      document.getElementById('advancePaid').value = '';
       document.getElementById('notes').value = '';
-      document.getElementById('saveBtn').textContent = 'Save Booking';
+      document.getElementById('saveBtn').textContent = I18N[lang].saveBooking;
       document.getElementById('cancelEditBtn').classList.add('hidden');
+      updateLiveBalance();
     }
 
     window.startEdit = (id) => {
@@ -1112,14 +1390,18 @@
       document.getElementById('slot').value = b.slot;
       document.getElementById('phone').value = b.phone || '';
       document.getElementById('status').value = b.status;
+      document.getElementById('totalAmount').value = b.totalAmount || '';
+      document.getElementById('advancePaid').value = b.advancePaid || '';
       document.getElementById('notes').value = b.notes || '';
-      document.getElementById('saveBtn').textContent = 'Update Booking';
+      document.getElementById('saveBtn').textContent = 'Update';
       document.getElementById('cancelEditBtn').classList.remove('hidden');
+      updateLiveBalance();
     };
 
     window.removeBooking = async (id, dateStr) => {
       await deleteBookingDB(id);
       bookings = await getAllBookings();
+      await mirrorAutoBackup();
       renderDayModalList(dateStr);
       render();
       showToast('Booking deleted');
@@ -1128,59 +1410,160 @@
     function renderUpcoming(query = '') {
       const q = query.trim().toLowerCase();
       const sorted = [...bookings].sort((a, b) => a.date.localeCompare(b.date));
-      const filtered = q ? sorted.filter(b =>
-        `${b.customerName} ${b.eventType} ${b.phone} ${b.date} ${b.notes}`.toLowerCase().includes(q)
-      ) : sorted;
+      const filtered = q ? sorted.filter(b => `${b.customerName} ${b.eventType} ${b.phone} ${b.date} ${b.notes}`.toLowerCase().includes(q)) : sorted;
+
+      let tVal = 0, tPaid = 0;
+      bookings.forEach(b => { tVal += Number(b.totalAmount) || 0; tPaid += Number(b.advancePaid) || 0; });
+      document.getElementById('finTotal').textContent = fmtINR(tVal);
+      document.getElementById('finPaid').textContent = fmtINR(tPaid);
+      document.getElementById('finDue').textContent = fmtINR(Math.max(0, tVal - tPaid));
 
       const listEl = document.getElementById('upcomingList');
       if (!filtered.length) {
-        listEl.innerHTML = `<div style="font-size:0.85rem; color:var(--muted); text-align:center; padding:16px 0;">No bookings found.</div>`;
+        listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--muted); text-align:center; padding:16px 0;">No bookings found.</div>`;
         return;
       }
-      listEl.innerHTML = filtered.map(b => `
+      listEl.innerHTML = filtered.map(b => {
+        const total = Number(b.totalAmount) || 0;
+        const paid = Number(b.advancePaid) || 0;
+        const due = Math.max(0, total - paid);
+        return `
         <div class="booking-item" style="cursor:pointer;" onclick="jumpToDate('${b.date}')">
           <div>
-            <span class="pill ${b.status}">${b.status === 'confirmed' ? 'Confirmed' : 'Tentative'}</span>
+            <span class="pill ${b.status}">${b.status === 'confirmed' ? I18N[lang].confirmed : I18N[lang].tentativeBadge}</span>
             <h4>${prettyDate(b.date)} — ${escapeHtml(b.customerName)}</h4>
             <div class="booking-meta">${escapeHtml(b.eventType)} • ${escapeHtml(b.slot)}${b.phone ? ` • ${escapeHtml(b.phone)}` : ''}</div>
+            <div class="amount-chips"><span class="chip">${fmtINR(total)}</span><span class="chip paid">Paid: ${fmtINR(paid)}</span><span class="chip due">Due: ${fmtINR(due)}</span></div>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     window.jumpToDate = (dateStr) => {
       const [y, m] = dateStr.split('-').map(Number);
-      currentYear = y;
-      currentMonth = m - 1;
-      viewMode = 'month';
-      updateViewButtons();
-      render();
+      currentYear = y; currentMonth = m - 1; viewMode = 'month';
+      updateViewButtons(); render();
       document.getElementById('upcomingBackdrop').classList.remove('open');
       openDayModal(dateStr);
     };
+
+    // Multilingual A4 Print/PDF Report
+    document.getElementById('btnExportPdf').addEventListener('click', () => {
+      const pl = document.getElementById('pdfLangSelect').value;
+      const t = I18N[pl];
+      const sorted = [...bookings].sort((a, b) => a.date.localeCompare(b.date));
+      let tVal = 0, tPaid = 0;
+      sorted.forEach(b => { tVal += Number(b.totalAmount) || 0; tPaid += Number(b.advancePaid) || 0; });
+      const tDue = Math.max(0, tVal - tPaid);
+
+      const rows = sorted.map(b => {
+        const tot = Number(b.totalAmount) || 0;
+        const paid = Number(b.advancePaid) || 0;
+        const due = Math.max(0, tot - paid);
+        return `<tr>
+          <td>${escapeHtml(b.date)}</td>
+          <td><strong>${escapeHtml(b.customerName)}</strong><br/><small>${escapeHtml(b.phone || '')}</small></td>
+          <td>${escapeHtml(b.eventType)}<br/><small>${escapeHtml(b.slot)}</small></td>
+          <td>${b.status === 'confirmed' ? t.confirmed : t.tentativeBadge}</td>
+          <td style="text-align:right;">${fmtINR(tot)}</td>
+          <td style="text-align:right;">${fmtINR(paid)}</td>
+          <td style="text-align:right; color:#991b1b;"><strong>${fmtINR(due)}</strong></td>
+        </tr>`;
+      }).join('');
+
+      const win = window.open('', '_blank');
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shri Krushn Lawns — ${t.reportTitle}</title>
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Kannada:wght@400;700&display=swap" rel="stylesheet">
+      <style>
+        body { font-family: -apple-system, "Segoe UI", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif; color:#1f1a17; padding:24px; max-width:900px; margin:auto; }
+        .head { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #991b1b; padding-bottom:12px; margin-bottom:18px; }
+        .head h1 { margin:0; color:#991b1b; font-size:24px; }
+        .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px; }
+        .card { border:1px solid #e5dccf; background:#faf7f2; border-radius:10px; padding:10px; text-align:center; }
+        .card .v { font-size:16px; font-weight:800; color:#b45309; }
+        .card .l { font-size:11px; color:#6b5e55; }
+        table { width:100%; border-collapse:collapse; font-size:12px; }
+        th { background:#991b1b; color:#fff; text-align:left; padding:8px; }
+        td { border-bottom:1px solid #e5dccf; padding:8px; vertical-align:top; }
+        .signs { display:flex; justify-content:space-between; margin-top:46px; font-size:12px; }
+        .sign-line { width:180px; border-top:1px solid #333; padding-top:6px; text-align:center; }
+        @media print { .no-print { display:none; } }
+      </style></head><body>
+      <div class="head">
+        <div><h1>Shri Krushn Lawns</h1><div>${t.reportTitle}</div></div>
+        <div style="text-align:right; font-size:12px;">${t.generatedOn}:<br/><strong>${new Date().toLocaleDateString('en-IN')}</strong></div>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="v">${sorted.length}</div><div class="l">${t.allBookings}</div></div>
+        <div class="card"><div class="v">${fmtINR(tVal)}</div><div class="l">${t.totalValue}</div></div>
+        <div class="card"><div class="v" style="color:#166534;">${fmtINR(tPaid)}</div><div class="l">${t.collected}</div></div>
+        <div class="card"><div class="v" style="color:#991b1b;">${fmtINR(tDue)}</div><div class="l">${t.pending}</div></div>
+      </div>
+      <table>
+        <thead><tr><th>${t.colDate}</th><th>${t.colCustomer}</th><th>${t.colEvent}</th><th>${t.colStatus}</th><th style="text-align:right;">${t.colTotal}</th><th style="text-align:right;">${t.colPaid}</th><th style="text-align:right;">${t.colDue}</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="7" style="text-align:center; padding:20px;">No bookings</td></tr>'}</tbody>
+      </table>
+      <div class="signs"><div class="sign-line">${t.managerSign}</div><div class="sign-line">${t.ownerSign}</div></div>
+      <div class="no-print" style="margin-top:20px; text-align:center;"><button onclick="window.print()" style="padding:10px 20px; background:#b45309; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Print / Save as PDF</button></div>
+      </body></html>`);
+      win.document.close();
+    });
+
+    // Install App (Android & iOS)
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIOS = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const btnInstall = document.getElementById('btnInstall');
+    const nativePromptWrap = document.getElementById('nativePromptWrap');
+    if (isStandalone()) btnInstall.classList.add('hidden');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredPrompt = e; nativePromptWrap.classList.remove('hidden');
+      if (!isStandalone()) btnInstall.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null; nativePromptWrap.classList.add('hidden'); btnInstall.classList.add('hidden');
+      showToast('App installed!');
+    });
+    function selectInstallTab(os) {
+      const a = os === 'android';
+      document.getElementById('tabAndroid').classList.toggle('active', a);
+      document.getElementById('tabIOS').classList.toggle('active', !a);
+      document.getElementById('panelAndroid').classList.toggle('hidden', !a);
+      document.getElementById('panelIOS').classList.toggle('hidden', a);
+    }
+    btnInstall.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') { deferredPrompt = null; nativePromptWrap.classList.add('hidden'); return; }
+      }
+      selectInstallTab(isIOS() ? 'ios' : 'android');
+      document.getElementById('installBackdrop').classList.add('open');
+    });
+    document.getElementById('btnTriggerNativeInstall').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null; nativePromptWrap.classList.add('hidden');
+      document.getElementById('installBackdrop').classList.remove('open');
+    });
+    document.getElementById('tabAndroid').addEventListener('click', () => selectInstallTab('android'));
+    document.getElementById('tabIOS').addEventListener('click', () => selectInstallTab('ios'));
+    document.getElementById('closeInstallModal').addEventListener('click', () => document.getElementById('installBackdrop').classList.remove('open'));
+    document.getElementById('btnCloseInstallFooter').addEventListener('click', () => document.getElementById('installBackdrop').classList.remove('open'));
 
     function updateViewButtons() {
       document.getElementById('btnMonthView').classList.toggle('active', viewMode === 'month');
       document.getElementById('btnYearView').classList.toggle('active', viewMode === 'year');
     }
 
-    // Events
     document.getElementById('btnPrev').addEventListener('click', () => {
-      if (viewMode === 'month') {
-        currentMonth--;
-        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-      } else currentYear--;
+      if (viewMode === 'month') { currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; } } else currentYear--;
       render();
     });
-
     document.getElementById('btnNext').addEventListener('click', () => {
-      if (viewMode === 'month') {
-        currentMonth++;
-        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-      } else currentYear++;
+      if (viewMode === 'month') { currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } } else currentYear++;
       render();
     });
-
     document.getElementById('btnMonthView').addEventListener('click', () => { viewMode = 'month'; updateViewButtons(); render(); });
     document.getElementById('btnYearView').addEventListener('click', () => { viewMode = 'year'; updateViewButtons(); render(); });
 
@@ -1198,12 +1581,14 @@
         slot: document.getElementById('slot').value,
         phone: document.getElementById('phone').value.trim(),
         status: document.getElementById('status').value,
+        totalAmount: Number(document.getElementById('totalAmount').value) || 0,
+        advancePaid: Number(document.getElementById('advancePaid').value) || 0,
         notes: document.getElementById('notes').value.trim()
       };
       if (idVal) payload.id = Number(idVal);
-
       await saveBookingDB(payload);
       bookings = await getAllBookings();
+      await mirrorAutoBackup();
       resetForm();
       renderDayModalList(dateStr);
       render();
@@ -1211,22 +1596,38 @@
     });
 
     document.getElementById('btnUpcoming').addEventListener('click', () => {
-      renderUpcoming('');
-      document.getElementById('searchInput').value = '';
+      renderUpcoming(''); document.getElementById('searchInput').value = '';
       document.getElementById('upcomingBackdrop').classList.add('open');
     });
     document.getElementById('closeUpcomingModal').addEventListener('click', () => document.getElementById('upcomingBackdrop').classList.remove('open'));
     document.getElementById('searchInput').addEventListener('input', (e) => renderUpcoming(e.target.value));
 
-    document.getElementById('btnSettings').addEventListener('click', () => document.getElementById('settingsBackdrop').classList.add('open'));
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      updateBackupMeta();
+      document.getElementById('settingsBackdrop').classList.add('open');
+    });
     document.getElementById('closeSettingsModal').addEventListener('click', () => document.getElementById('settingsBackdrop').classList.remove('open'));
+
+    document.getElementById('btnRestoreAuto').addEventListener('click', async () => {
+      const raw = localStorage.getItem(AUTOBACKUP_KEY);
+      if (!raw) { showToast('No auto-backup found'); return; }
+      try {
+        const snap = JSON.parse(raw);
+        if (!Array.isArray(snap.data)) throw new Error();
+        await clearAllDB();
+        for (const item of snap.data) { const c = { ...item }; delete c.id; await saveBookingDB(c); }
+        bookings = await getAllBookings();
+        render();
+        showToast('Auto-backup restored');
+      } catch { showToast('Could not restore backup'); }
+    });
 
     document.getElementById('btnExport').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mangal-karyalay-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `shri-krushn-lawns-backup-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Backup exported');
@@ -1237,22 +1638,16 @@
       const file = e.target.files[0];
       if (!file) return;
       try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-        if (!Array.isArray(data)) throw new Error('Invalid file');
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data)) throw new Error();
         await clearAllDB();
-        for (const item of data) {
-          const clean = { ...item };
-          delete clean.id;
-          await saveBookingDB(clean);
-        }
+        for (const item of data) { const c = { ...item }; delete c.id; await saveBookingDB(c); }
         bookings = await getAllBookings();
+        await mirrorAutoBackup();
         render();
-        showToast('Backup restored');
+        showToast('Backup imported');
         document.getElementById('settingsBackdrop').classList.remove('open');
-      } catch {
-        showToast('Invalid JSON backup file');
-      }
+      } catch { showToast('Invalid JSON backup'); }
       e.target.value = '';
     });
 
@@ -1260,35 +1655,33 @@
       if (!confirm('Delete all saved bookings from this device?')) return;
       await clearAllDB();
       bookings = [];
+      await mirrorAutoBackup();
       render();
       showToast('All bookings cleared');
       document.getElementById('settingsBackdrop').classList.remove('open');
     });
 
-    // Theme toggle
-    const savedTheme = localStorage.getItem('mk_theme') || 'light';
+    const savedTheme = localStorage.getItem('skl_theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.getElementById('btnTheme').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
     document.getElementById('btnTheme').addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('mk_theme', next);
+      localStorage.setItem('skl_theme', next);
       document.getElementById('btnTheme').textContent = next === 'dark' ? '☀️' : '🌙';
     });
 
-    // Close modals when clicking backdrop
     ['bookingBackdrop', 'upcomingBackdrop', 'settingsBackdrop', 'installBackdrop'].forEach(id => {
-      document.getElementById(id).addEventListener('click', (e) => {
-        if (e.target.id === id) e.target.classList.remove('open');
-      });
+      document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) e.target.classList.remove('open'); });
     });
 
-    // Init
     (async () => {
+      playSplash();
       db = await openDB();
       bookings = await getAllBookings();
-      await seedIfFirstTime();
-      render();
+      await recoverOrSeed();
+      updateBackupMeta();
+      applyLanguage();
     })();
   </script>
 </body>
